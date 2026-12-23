@@ -1,10 +1,10 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { getSaasLegalConfig } from '@/lib/legal';
 import { getLockedSaasPlans } from '@/lib/saas-plans';
+import { BrandLogo } from '@/components/BrandLogo';
 import { PricingVatNote } from '@/components/PricingVatNote';
 import { LegalFooter } from '@/components/LegalFooter';
-
-
 
 const SOLUTIONS = [
   {
@@ -67,6 +67,18 @@ const FEATURE_GROUPS = [
   },
 ];
 
+function formatPriceVnd(value: unknown): string {
+  const numeric =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string'
+        ? Number(value.replace(/[^\d.-]/g, ''))
+        : Number.NaN;
+
+  if (!Number.isFinite(numeric)) return '0';
+  return Math.round(numeric).toLocaleString('vi-VN');
+}
+
 function extractPlanFeatures(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -80,7 +92,7 @@ function extractPlanFeatures(raw: unknown): string[] {
     .filter((text): text is string => text.length > 0);
 }
 
-export default async function HomePage() {
+async function HomeContent() {
   const [legal, plans] = await Promise.all([
     getSaasLegalConfig(),
     getLockedSaasPlans(),
@@ -100,20 +112,23 @@ export default async function HomePage() {
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 font-bold text-slate-900">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-sm text-white">
-              V
-            </span>
-            <span>VetCare Pro</span>
-          </Link>
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <BrandLogo href="/" size="md" showTagline />
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-            <a href="#giai-phap" className="hover:text-sky-600">Giải pháp</a>
-            <a href="#tinh-nang" className="hover:text-sky-600">Tính năng</a>
-            <a href="#cong-chu-nuoi" className="hover:text-sky-600">Cổng Chủ Nuôi</a>
-            <a href="#bang-gia" className="hover:text-sky-600">Bảng giá</a>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+            <a href="#giai-phap" className="transition hover:text-sky-600">
+              Giải pháp
+            </a>
+            <a href="#tinh-nang" className="transition hover:text-sky-600">
+              Tính năng
+            </a>
+            <a href="#cong-chu-nuoi" className="transition hover:text-sky-600">
+              Cổng Chủ Nuôi
+            </a>
+            <a href="#bang-gia" className="transition hover:text-sky-600">
+              Bảng giá
+            </a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -121,13 +136,13 @@ export default async function HomePage() {
               href="https://chunuoi.vetcare.vn"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 sm:inline-block"
+              className="hidden rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 sm:inline-block"
             >
               Chủ nuôi
             </a>
             <a
               href="https://app.vetcare.vn/admin"
-              className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+              className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
             >
               Đăng nhập
             </a>
@@ -282,7 +297,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Pricing Section (Locked order from goi_dich_vu_saas) */}
+      {/* Pricing Section */}
       <section id="bang-gia" className="px-4 py-16 md:py-20">
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
@@ -312,8 +327,8 @@ export default async function HomePage() {
                     plan.highlight === 'primary'
                       ? 'border-2 border-sky-500 ring-2 ring-sky-100'
                       : plan.highlight === 'dashed'
-                      ? 'border-2 border-dashed border-emerald-400'
-                      : 'border border-slate-200'
+                        ? 'border-2 border-dashed border-emerald-400'
+                        : 'border border-slate-200'
                   }`}
                 >
                   {plan.badge && (
@@ -333,7 +348,7 @@ export default async function HomePage() {
                         plan.highlight === 'dashed' ? 'text-emerald-600' : 'text-sky-600'
                       }`}
                     >
-                      {plan.gia_hien_thi.toLocaleString('vi-VN')} đ
+                      {formatPriceVnd(plan.gia_hien_thi)} đ
                     </span>
                     <span className="ml-1 text-xs text-slate-500">{plan.nhan_chu_ky}</span>
                   </div>
@@ -357,8 +372,8 @@ export default async function HomePage() {
                       plan.highlight === 'primary'
                         ? 'bg-sky-600 hover:bg-sky-700'
                         : plan.highlight === 'dashed'
-                        ? 'bg-emerald-600 hover:bg-emerald-700'
-                        : 'bg-slate-900 hover:bg-slate-800'
+                          ? 'bg-emerald-600 hover:bg-emerald-700'
+                          : 'bg-slate-900 hover:bg-slate-800'
                     }`}
                   >
                     {plan.ma_goi === 'trial_30d' ? 'Đăng ký miễn phí' : 'Đăng ký ngay'}
@@ -412,5 +427,19 @@ export default async function HomePage() {
       {/* Legal Footer */}
       <LegalFooter legal={legal} />
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-white text-sm text-slate-500">
+          Đang tải VetCare Pro...
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }
